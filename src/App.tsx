@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
 import { 
   ShieldAlert, 
@@ -40,10 +38,10 @@ import {
   ResponsiveContainer, 
   Cell 
 } from "recharts";
-import { analyzeQuote } from "@/lib/gemini";
-import { AnalysisResult, Benchmark, NegotiationHistory } from "@/lib/types";
+import { analyzeQuote } from "./services/geminiService";
+import { AnalysisResult, Benchmark, NegotiationHistory } from "./types";
 
-export default function DashboardPage() {
+export default function App() {
   const [quoteText, setQuoteText] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -71,23 +69,15 @@ export default function DashboardPage() {
   }, [isDarkMode]);
 
   const fetchBenchmarks = async () => {
-    try {
-      const res = await fetch("/api/benchmarks");
-      const data = await res.json();
-      if (Array.isArray(data)) setBenchmarks(data);
-    } catch (e) {
-      console.error("Failed to fetch benchmarks", e);
-    }
+    const res = await fetch("/api/benchmarks");
+    const data = await res.json();
+    setBenchmarks(data);
   };
 
   const fetchHistory = async () => {
-    try {
-      const res = await fetch("/api/history");
-      const data = await res.json();
-      if (Array.isArray(data)) setHistory(data);
-    } catch (e) {
-      console.error("Failed to fetch history", e);
-    }
+    const res = await fetch("/api/history");
+    const data = await res.json();
+    setHistory(data);
   };
 
   const handleAnalyze = async () => {
@@ -440,6 +430,7 @@ export default function DashboardPage() {
                 exit={{ opacity: 0, y: -20 }}
                 className="space-y-12"
               >
+                {/* Welcome Section */}
                 <div className="flex justify-between items-end">
                   <div>
                     <h1 className="text-4xl font-extrabold text-[var(--text-primary)] tracking-tight">Procurement Command Center</h1>
@@ -447,6 +438,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
+                {/* KPI Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                   <div className="kpi-card kpi-accent-navy">
                     <div className="flex justify-between items-start mb-4">
@@ -514,6 +506,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                  {/* Input Area */}
                   <div className="lg:col-span-12 space-y-8">
                     <div className="bg-[var(--bg-card)] rounded-3xl p-8 border border-[var(--border-color)] shadow-sm">
                       <div className="flex justify-between items-center mb-6">
@@ -547,6 +540,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
+                  {/* Analysis Results Section */}
                   <div className="lg:col-span-12 space-y-12">
                     {result && (
                       <div className="flex items-center gap-4">
@@ -578,6 +572,7 @@ export default function DashboardPage() {
 
                     {result ? (
                       <div className="space-y-12">
+                        {/* Executive Summary & Insight */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                           <div className="bg-[var(--bg-card)] rounded-3xl p-8 border border-[var(--border-color)] shadow-sm">
                             <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-4">Quote Summary</h3>
@@ -608,6 +603,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
+                        {/* Negotiation Strategy */}
                         <div className="bg-[var(--bg-card)] rounded-3xl p-8 border border-[var(--border-color)] shadow-sm">
                           <div className="flex items-center gap-3 mb-6">
                             <div className="p-2 bg-[var(--bg-main)] rounded-lg">
@@ -633,14 +629,24 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
+                        {/* Price Comparison Chart */}
                         <div className="bg-[var(--bg-card)] rounded-3xl p-8 border border-[var(--border-color)] shadow-sm">
                           <h3 className="text-lg font-bold text-[var(--text-primary)] mb-6">Price Comparison (Unit Price)</h3>
                           <div className="h-64 w-full">
                             <ResponsiveContainer width="100%" height="100%">
                               <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDarkMode ? "#334155" : "#E2E8F0"} />
-                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: isDarkMode ? '#94A3B8' : '#6B7280', fontSize: 10 }} />
-                                <YAxis axisLine={false} tickLine={false} tick={{ fill: isDarkMode ? '#94A3B8' : '#6B7280', fontSize: 10 }} />
+                                <XAxis 
+                                  dataKey="name" 
+                                  axisLine={false} 
+                                  tickLine={false} 
+                                  tick={{ fill: isDarkMode ? '#94A3B8' : '#6B7280', fontSize: 10 }} 
+                                />
+                                <YAxis 
+                                  axisLine={false} 
+                                  tickLine={false} 
+                                  tick={{ fill: isDarkMode ? '#94A3B8' : '#6B7280', fontSize: 10 }} 
+                                />
                                 <Tooltip 
                                   contentStyle={{ 
                                     backgroundColor: isDarkMode ? '#1E293B' : '#FFFFFF',
@@ -661,6 +667,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
+                        {/* Conversation Log */}
                         <div className="bg-[var(--bg-card)] rounded-3xl p-8 border border-[var(--border-color)] shadow-sm">
                           <h3 className="text-lg font-bold text-[var(--text-primary)] mb-6 flex items-center gap-2">
                             <Mail size={20} className="text-[var(--text-muted)]" />
@@ -687,6 +694,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
+                        {/* Line Items */}
                         <div className="bg-[var(--bg-card)] rounded-3xl border border-[var(--border-color)] shadow-sm overflow-hidden">
                           <div className="p-6 border-b border-[var(--border-color)] flex justify-between items-center">
                             <h3 className="font-bold text-[var(--text-primary)]">Extracted Line Items</h3>
