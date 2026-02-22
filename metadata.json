@@ -1,0 +1,5 @@
+{
+  "name": "ProcureAI - Autonomous Negotiation Agent",
+  "description": "An autonomous procurement agent that analyzes vendor quotes, benchmarks prices, detects risks, and generates data-driven negotiation strategies.",
+  "requestFramePermissions": []
+}
